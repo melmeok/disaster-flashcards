@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B9D">
+    <title>🎮 防災知識挑戰賽 - Kahoot 風格</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 開始畫面 */
+        .start-screen {
+            background: white;
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen h1 {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .start-screen .emoji {
+            font-size: 5rem;
+            margin: 30px 0;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .start-screen p {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .name-input-group {
+            margin: 40px auto;
+            max-width: 500px;
+        }
+
+        .name-input-group label {
+            display: block;
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.3rem;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            font-family: 'Microsoft JhengHei', sans-serif;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #FF6B9D;
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn {
+            padding: 20px 50px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: 'Microsoft JhengHei', sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 30px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #FF6B9D, #FFA07A);
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.5);
+        }
+
+        .btn-start:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 等待畫面 */
+        .waiting-screen {
+            display: none;
+            background: white;
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease;
+        }
+
+        .waiting-screen h2 {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .player-name-display {
+            font-size: 2rem;
+            color: #FF6B9D;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .countdown {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 40px 0;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 遊戲畫面 */
+        .game-screen {
+            display: none;
+        }
+
+        .game-header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .player-info {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #FF6B9D;
+        }
+
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FFA07A;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .question-box {
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            color: #333;
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .answer-btn {
+            padding: 40px 30px;
+            font-size: 1.3rem;
+            border: 4px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: 'Microsoft JhengHei', sans-serif;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .answer-btn.option-a {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .answer-btn.option-b {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .answer-btn.option-c {
+            background: linear-gradient(135deg, #f39c12, #d68910);
+        }
+
+        .answer-btn.option-d {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .answer-btn.correct {
+            border-color: #27ae60;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .answer-btn.wrong {
+            border-color: #e74c3c;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 結果畫面 */
+        .result-screen {
+            display: none;
+            background: white;
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease;
+        }
+
+        .result-emoji {
+            font-size: 6rem;
+            margin: 30px 0;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        .result-player-name {
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #FF6B9D;
+            margin: 20px 0;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .result-details {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 1.2rem;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 排行榜 */
+        .leaderboard {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+
+        .leaderboard h3 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .leaderboard-item {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.5s ease;
+        }
+
+        .leaderboard-rank {
+            font-size: 2rem;
+            font-weight: bold;
+            width: 60px;
+        }
+
+        .leaderboard-rank.rank-1 { color: #FFD700; }
+        .leaderboard-rank.rank-2 { color: #C0C0C0; }
+        .leaderboard-rank.rank-3 { color: #CD7F32; }
+
+        .leaderboard-name {
+            flex: 1;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .leaderboard-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-right: 15px;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        /* 回饋訊息 */
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .feedback.show {
+            animation: feedbackPop 0.8s ease;
+        }
+
+        @keyframes feedbackPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.5); }
+            100% { transform: translate(-50%, -50%) scale(0); }
+        }
+
+        @media (max-width: 768px) {
+            .start-screen h1 { font-size: 2rem; }
+            .start-screen .emoji { font-size: 3.5rem; }
+            .start-screen p { font-size: 1.1rem; }
+            .name-input { font-size: 1.1rem; padding: 15px; }
+            .question-box { padding: 30px 20px; }
+            .question-text { font-size: 1.3rem; }
+            .answers-grid { 
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .answer-btn { padding: 25px 20px; font-size: 1.1rem; }
+            .game-header { flex-wrap: wrap; gap: 10px; }
+            .result-emoji { font-size: 4rem; }
+            .result-score { font-size: 3rem; }
+            .leaderboard-item { padding: 15px; }
+            .leaderboard-name { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="container">
+        <!-- 開始畫面 -->
+        <div class="start-screen" id="startScreen">
+            <h1>🎮 防災知識挑戰賽</h1>
+            <div class="emoji">🛡️</div>
+            <p>
+                測試你的防災知識！<br>
+                共 10 題選擇題<br>
+                每題 15 秒作答時間<br>
+                答對得 10 分，答錯不扣分
+            </p>
+            
+            <div class="name-input-group">
+                <label for="playerName">👤 請輸入你的名字：</label>
+                <input 
+                    type="text" 
+                    id="playerName" 
+                    class="name-input" 
+                    placeholder="輸入名字開始挑戰..." 
+                    maxlength="20"
+                    onkeypress="if(event.key === 'Enter') startGame()"
+                >
+            </div>
+            
+            <button class="btn btn-start" id="startBtn" onclick="startGame()" disabled>
+                🚀 開始挑戰
+            </button>
+        </div>
+
+        <!-- 等待畫面 -->
+        <div class="waiting-screen" id="waitingScreen">
+            <h2>準備好了嗎？</h2>
+            <div class="player-name-display" id="playerNameDisplay"></div>
+            <p style="font-size: 1.3rem; color: #666;">遊戲即將開始...</p>
+            <div class="countdown" id="countdown">3</div>
+        </div>
+
+        <!-- 遊戲畫面 -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="player-info">👤 <span id="playerNameGame"></span></div>
+                <div class="question-number" id="questionNumber">第 1 題</div>
+                <div class="timer" id="timer">15</div>
+                <div class="score" id="score">得分：0</div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="questionText"></div>
+            </div>
+
+            <div class="answers-grid" id="answersGrid"></div>
+        </div>
+
+        <!-- 結果畫面 -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-emoji" id="resultEmoji">🎉</div>
+            <div class="result-player-name" id="resultPlayerName"></div>
+            <h2 style="font-size: 2.5rem; color: #667eea; margin-bottom: 20px;">挑戰完成！</h2>
+            <div class="result-score" id="resultScore">0 分</div>
+            <div class="result-text" id="resultText">太棒了！</div>
+            
+            <div class="result-details">
+                <div class="result-item">
+                    <span>答對題數</span>
+                    <span id="correctCount" style="color: #27ae60; font-weight: bold;">0 / 10</span>
+                </div>
+                <div class="result-item">
+                    <span>答錯題數</span>
+                    <span id="wrongCount" style="color: #e74c3c; font-weight: bold;">0</span>
+                </div>
+                <div class="result-item">
+                    <span>正確率</span>
+                    <span id="accuracy" style="color: #667eea; font-weight: bold;">0%</span>
+                </div>
+            </div>
+
+            <!-- 排行榜 -->
+            <div class="leaderboard">
+                <h3>🏆 排行榜 TOP 3</h3>
+                <div id="leaderboardList"></div>
+            </div>
+
+            <button class="btn btn-restart" onclick="restartGame()">🔄 再玩一次</button>
+            <button class="btn btn-start" onclick="window.location.href='index.html'">📚 回到翻翻卡</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "緊急避難包建議放在哪裡？",
+                options: [
+                    "儲藏室深處",
+                    "大門口或玄關附近",
+                    "臥室衣櫃裡",
+                    "地下室"
+                ],
+                correct: 1
+            },
+            {
+                question: "防空警報的聲音特徵是什麼？",
+                options: [
+                    "連續長鳴",
+                    "2長聲1短聲",
+                    "1長聲2短聲",
+                    "短促鳴叫"
+                ],
+                correct: 2
+            },
+            {
+                question: "每人每日建議準備多少飲用水？",
+                options: [
+                    "1公升",
+                    "2公升",
+                    "3公升",
+                    "5公升"
+                ],
+                correct: 2
+            },
+            {
+                question: "CPR 胸部按壓的頻率是每分鐘幾下？",
+                options: [
+                    "60-80下",
+                    "80-100下",
+                    "100-120下",
+                    "120-140下"
+                ],
+                correct: 2
+            },
+            {
+                question: "海嘯避難建議高度為幾層樓以上？",
+                options: [
+                    "1層樓",
+                    "2層樓",
+                    "3層樓",
+                    "5層樓"
+                ],
+                correct: 2
+            },
+            {
+                question: "政府緊急救難專線是幾號？",
+                options: [
+                    "110",
+                    "112",
+                    "119",
+                    "以上皆是"
+                ],
+                correct: 3
+            },
+            {
+                question: "遇到假訊息時，正確做法是「3不1要」，其中「1要」是指？",
+                options: [
+                    "要相信",
+                    "要轉傳",
+                    "要查證",
+                    "要分享"
+                ],
+                correct: 2
+            },
+            {
+                question: "燒燙傷處理的正確順序是？",
+                options: [
+                    "送、沖、脫、泡、蓋",
+                    "脫、沖、泡、蓋、送",
+                    "沖、脫、泡、蓋、送",
+                    "泡、沖、脫、蓋、送"
+                ],
+                correct: 2
+            },
+            {
+                question: "地震時室內避難三步驟是？",
+                options: [
+                    "跑、躲、鑽",
+                    "趴下、掩護、穩住",
+                    "站立、觀察、移動",
+                    "坐下、等待、逃離"
+                ],
+                correct: 1
+            },
+            {
+                question: "防空避難時，嘴巴應該？",
+                options: [
+                    "緊閉",
+                    "微張",
+                    "大開",
+                    "隨意"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let timer;
+        let timeLeft = 15;
+        let answered = false;
+        let playerName = '';
+
+        // 監聽名字輸入
+        document.getElementById('playerName').addEventListener('input', function() {
+            const startBtn = document.getElementById('startBtn');
+            if (this.value.trim().length > 0) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        });
+
+        function startGame() {
+            playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                alert('請輸入你的名字！');
+                return;
+            }
+
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('waitingScreen').style.display = 'block';
+            document.getElementById('playerNameDisplay').textContent = playerName;
+
+            // 倒數計時
+            let count = 3;
+            const countdownEl = document.getElementById('countdown');
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    document.getElementById('waitingScreen').style.display = 'none';
+                    document.getElementById('gameScreen').style.display = 'block';
+                    document.getElementById('playerNameGame').textContent = playerName;
+                    currentQuestion = 0;
+                    score = 0;
+                    correctAnswers = 0;
+                    wrongAnswers = 0;
+                    loadQuestion();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            answered = false;
+            timeLeft = 15;
+            const data = quizData[currentQuestion];
+
+            document.getElementById('questionNumber').textContent = `第 ${currentQuestion + 1} 題`;
+            document.getElementById('questionText').textContent = data.question;
+            document.getElementById('score').textContent = `得分：${score}`;
+
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+
+            const optionClasses = ['option-a', 'option-b', 'option-c', 'option-d'];
+            data.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = `answer-btn ${optionClasses[index]}`;
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                answersGrid.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (!answered) {
+                        showFeedback('⏰');
+                        wrongAnswers++;
+                        setTimeout(() => {
+                            currentQuestion++;
+                            loadQuestion();
+                        }, 1500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selected) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+
+            const data = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selected === data.correct) {
+                buttons[selected].classList.add('correct');
+                score += 10;
+                correctAnswers++;
+                showFeedback('✅');
+                document.getElementById('score').textContent = `得分：${score}`;
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[data.correct].classList.add('correct');
+                wrongAnswers++;
+                showFeedback('❌');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        function showFeedback(emoji) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = emoji;
+            feedback.classList.add('show');
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 800);
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            const accuracy = Math.round((correctAnswers / quizData.length) * 100);
+
+            document.getElementById('resultPlayerName').textContent = `👤 ${playerName}`;
+            document.getElementById('resultScore').textContent = `${score} 分`;
+            document.getElementById('correctCount').textContent = `${correctAnswers} / ${quizData.length}`;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+
+            let emoji, text;
+            if (accuracy >= 90) {
+                emoji = '🏆';
+                text = '完美！你是防災達人！';
+            } else if (accuracy >= 70) {
+                emoji = '🎉';
+                text = '太棒了！防災知識很豐富！';
+            } else if (accuracy >= 50) {
+                emoji = '👍';
+                text = '不錯！繼續加油！';
+            } else {
+                emoji = '💪';
+                text = '再接再厲！多複習防災知識！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultText').textContent = text;
+
+            // 更新排行榜
+            updateLeaderboard(playerName, score);
+        }
+
+        function updateLeaderboard(name, score) {
+            // 從 localStorage 讀取排行榜
+            let leaderboard = JSON.parse(localStorage.getItem('quizLeaderboard') || '[]');
+            
+            // 加入新成績
+            leaderboard.push({ name: name, score: score, date: new Date().toISOString() });
+            
+            // 排序（分數高到低）
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            // 只保留前10名
+            leaderboard = leaderboard.slice(0, 10);
+            
+            // 存回 localStorage
+            localStorage.setItem('quizLeaderboard', JSON.stringify(leaderboard));
+            
+            // 顯示前3名
+            displayLeaderboard(leaderboard.slice(0, 3));
+        }
+
+        function displayLeaderboard(top3) {
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '';
+
+            if (top3.length === 0) {
+                leaderboardList.innerHTML = '<p style="text-align: center; padding: 20px;">還沒有排行榜記錄</p>';
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+
+            top3.forEach((player, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="leaderboard-rank ${rankClasses[index]}">${medals[index]}</div>
+                    <div class="leaderboard-name">${player.name}</div>
+                    <div class="leaderboard-score">${player.score} 分</div>
+                `;
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        function restartGame() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+            document.getElementById('playerName').value = '';
+            document.getElementById('startBtn').disabled = true;
+        }
+
+        // 頁面載入時顯示排行榜
+        window.onload = function() {
+            const leaderboard = JSON.parse(localStorage.getItem('quizLeaderboard') || '[]');
+            if (leaderboard.length > 0) {
+                console.log('目前排行榜:', leaderboard);
+            }
+        };
+    </script>
+</body>
+</html>

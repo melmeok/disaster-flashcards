@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B9D">
+    <meta name="description" content="當危機來臨時 - 臺灣全民安全指引學習翻翻卡">
+    <title>🛡️ 防災翻翻卡 - 當危機來臨時</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            padding-bottom: 40px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            bottom: -75px;
+            right: -75px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header .emoji {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p { font-size: 1rem; opacity: 0.95; }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-text {
+            font-size: 1.1rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .progress-emoji { font-size: 1.5rem; }
+
+        .progress-bar {
+            height: 12px;
+            background: linear-gradient(90deg, #f0f0f0, #e0e0e0);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B9D, #FFA07A);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(255, 107, 157, 0.4);
+        }
+
+        .card-container {
+            perspective: 1500px;
+            margin-bottom: 30px;
+            animation: zoomIn 0.6s ease;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .card {
+            width: 100%;
+            min-height: 500px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+        .card.no-flip { cursor: default; pointer-events: none; }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            min-height: 500px;
+            backface-visibility: hidden;
+            border-radius: 25px;
+            padding: 40px;
+            padding-bottom: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+            transition: box-shadow 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .card-face:hover { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border: 4px solid #FF6B9D;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%);
+            transform: rotateY(180deg);
+            border: 4px solid #FFA07A;
+        }
+
+        .card-label {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            width: fit-content;
+            flex-shrink: 0;
+        }
+
+        .card-front .card-label {
+            background: linear-gradient(90deg, #FF6B9D, #FFA07A);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .card-back .card-label {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .card-content {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #333;
+            position: relative;
+            white-space: pre-line;
+            flex-grow: 1;
+            margin-bottom: 10px;
+        }
+
+        .card-front .card-content {
+            font-weight: 600;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .card-back .card-content {
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .card-back.reference-page .card-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 20px;
+            pointer-events: auto;
+        }
+
+        .reference-link {
+            display: inline-block;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #FF6B9D, #FFA07A);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            z-index: 100;
+        }
+
+        .reference-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.5);
+        }
+
+        .reference-link:active {
+            transform: translateY(-1px);
+        }
+
+        .page-number {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #FF6B9D;
+            font-weight: bold;
+            padding: 5px 15px;
+            background: white;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 2px 10px rgba(255, 107, 157, 0.2);
+            flex-shrink: 0;
+        }
+
+        .hint {
+            text-align: center;
+            color: white;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            padding: 16px 32px;
+            font-size: 1.05rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B9D, #FFA07A);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-primary:active { transform: translateY(-1px); }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 3px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding-bottom: 30px; }
+            .header h1 { font-size: 1.6rem; }
+            .header .emoji { font-size: 2.8rem; }
+            .card { min-height: 450px; }
+            .card-face { 
+                padding: 25px; 
+                padding-bottom: 50px;
+                min-height: 450px; 
+            }
+            .card-content { font-size: 1.15rem; line-height: 1.7; }
+            .card-back .card-content { font-size: 1rem; }
+            button { padding: 14px 24px; font-size: 0.95rem; }
+            .progress { padding: 16px; }
+            .hint { margin-bottom: 20px; }
+            .reference-link { padding: 16px 32px; font-size: 1.05rem; }
+        }
+
+        .success-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .success-animation.show { animation: successPop 1s ease; }
+
+        @keyframes successPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .completion-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .completion-dialog.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .completion-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            margin: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .completion-emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .completion-title {
+            font-size: 1.8rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .completion-text {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .completion-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-animation" id="successEmoji"></div>
+
+    <div class="completion-dialog" id="completionDialog">
+        <div class="completion-content">
+            <div class="completion-emoji">🎉</div>
+            <div class="completion-title">恭喜完成！</div>
+            <div class="completion-text">
+                您已完成所有 22 題防災知識！<br>
+                要重新開始學習嗎？
+            </div>
+            <div class="completion-buttons">
+                <button class="btn-secondary" onclick="closeCompletion()">暫時不要</button>
+                <button class="btn-primary" onclick="restartFromBeginning()">回到第一題 ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <span class="emoji">🛡️</span>
+        <h1>當危機來臨時</h1>
+        <p>💖 臺灣全民安全指引 - 學習翻翻卡 💖</p>
+    </div>
+
+    <div class="container">
+        <div class="progress">
+            <div class="progress-info">
+                <span class="progress-text">第 <span id="currentNum">1</span> 題</span>
+                <span class="progress-emoji" id="progressEmoji">📚</span>
+                <span class="progress-text">共 <span id="totalNum">23</span> 題</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <div class="card-label">❓ 問題</div>
+                    <div class="card-content" id="question"></div>
+                </div>
+                <div class="card-face card-back" id="cardBack">
+                    <div class="card-label">✨ 答案</div>
+                    <div class="card-content" id="answer"></div>
+                    <div class="page-number" id="pageNumber"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint">
+            💡 點擊卡片可以翻面查看答案<br>
+            👉 左滑下一題 / 右滑上一題<br>
+            ⌨️ 鍵盤 ← → 也可以換題
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            { q: "請說出一個這附近的民生必需品配送站", a: "手冊建議使用「消防防災e點通App」的離線地圖功能查詢配售站位置，或向所在地的直轄市、縣（市）政府或鄉、鎮、市、區公所洽詢周邊配售站處所。\n\n全臺共有5,777處配售站。", page: "第21頁" },
+            { q: "緊急狀態下收音機要轉到哪個頻道？（北部為例）", a: "• 漢聲廣播電臺FM 106.5（北部地區）\n• 警察廣播電臺FM 104.9（臺北、桃園等地）", page: "第20頁" },
+            { q: "請說出海嘯避難四原則", a: "1. 往內陸\n2. 往高處\n3. 遠離海岸邊\n4. 進行垂直避難為原則，建議高度為3層樓之上", page: "第8頁" },
+            { q: "聽到感覺怪怪的訊息時可以怎麼做？", a: "遵守「3不1要」原則：\n• 不製造：不捏造假訊息\n• 不輕信：不隨意相信未經確認的訊息內容\n• 不轉傳：不轉傳未經證實的可疑文章、訊息或照片\n• 要查證：要對所接收的可疑訊息加以查證，避免被誤導", page: "第19頁" },
+            { q: "請提出一個守護資安的好習慣", a: "掌握「四不六要」，例如：\n• 不瀏覽可疑網站或點選不明連結\n• 不下載可疑的檔案、App及來路不明的軟體\n• 不亂掃QR code\n• 不連接可疑的Wi-Fi\n• 要定期更新密碼，避免過於簡單\n• 要備份資料與更新軟體\n• 要關閉未使用的Wi-Fi/藍芽等介面", page: "第9頁" },
+            { q: "請做出防空避難姿勢", a: "• 保持趴下姿勢\n• 嘴巴微張\n• 保護頭部\n• 背對爆炸方向\n• 穩定靜止，等待機會移動", page: "第17頁" },
+            { q: "天災意外發生時有什麼降低焦慮的方法嗎？", a: "• 與家人、親近的朋友談論你的感受，維持與親友的連結，降低孤獨感\n• 維持良好的飲食、睡眠與運動習慣，保持健康同時找到方式紓解壓力\n• 減少閱讀新聞或網路資訊，避免過多資訊導致焦慮增加\n• 尋求專業心理機構協助（可撥打1925安心關懷專線）", page: "第23頁" },
+            { q: "突然有人倒下失去意識要怎麼做呢？", a: "1. 確認反應及呼吸\n2. 求救：呼救與撥打119\n3. CPR胸部按壓：兩乳頭連線中央位置，以兩手相扣、雙臂打直、以掌根垂直下壓，每分鐘100-120下，至少5公分深\n4. 使用AED電擊：打開電源，依照AED語音指示進行急救", page: "第13頁" },
+            { q: "政府緊急救難專線要撥幾號？", a: "• 110 警政專線\n• 112 緊急救難\n• 119 消防專線", page: "第29頁" },
+            { q: "突然地震了！要怎麼做呢？", a: "• 室內：趴下、掩護（躲在桌下或牆角，保護頭部、頸部避免受傷）、穩住（抓住桌腳）\n• 室外：遠離建築玻璃招牌掉落區、遠離電線桿、使用手提包或帽子保護頭頸、避開山坡崖邊防落石崩塌", page: "第16頁" },
+            { q: "請說出有毒化物質時要怎麼做呢？", a: "遵循「衝、脫、泡、蓋、送」：\n• 衝：以手帕、濕布遮住口鼻，往上風方向離開\n• 脫：到達安全區域後脫去外衣、遮蔽物\n• 泡：先以乾布擦拭、去除明顯的汙染物，若有清水，再以大量清水從頭到腳沖洗\n• 蓋：用乾淨外衣覆蓋，注意保暖\n• 送：立即就醫或送醫", page: "第12頁" },
+            { q: "請舉出一個能為家中長輩或孩子準備的避難物資", a: "• 嬰幼兒：奶瓶、奶粉、真空包裝或罐頭副食品、尿布、尿褲、嬰兒背帶、奶嘴或小玩具\n• 年長者：營養果凍、銀髮友善食品、拋棄式內衣褲、紙尿布、柺杖、假牙、助聽器、老花眼鏡等", page: "第6頁" },
+            { q: "防空警報的聲音特徵是什麼？解除警報又是什麼聲音？", a: "• 防空警報：1長聲2短聲、長聲15秒、短聲5秒；每次間隔5秒、循環3次、共115秒\n• 解除警報：長聲90秒", page: "第7頁" },
+            { q: "請說出燒燙傷處理的「沖脫泡蓋送」五步驟", a: "• 沖：大量乾淨冷水沖洗傷口\n• 脫：去除傷口部位衣物\n• 泡：持續以冷水浸泡傷口\n• 蓋：乾淨毛巾或紗布蓋在傷口上\n• 送：尋求醫療協助", page: "第12頁" },
+            { q: "核子事故發生時要遵守的「停看聽」原則是什麼？", a: "• 停：應立即進入室內，關閉門窗\n• 看：打開電視機、收音機等注意政府資訊\n• 聽：政府會在適當時機發布民眾配合措施，如疏散、服用碘片等（碘片屬於藥品，請勿擅自服用）", page: "第12頁" },
+            { q: "當遭遇大量出血時，如何使用止血帶？", a: "• 若有止血帶：將止血帶綁於出血點上方5-8公分，並記錄止血帶開始使用時間\n• 若無止血帶：用衣物或毛巾對出血處進行加壓；或使用替代品如圍巾、絲巾，搭配長棍作為臨時止血帶", page: "第13頁" },
+            { q: "日常居家儲備建議準備幾天份量的食物和飲用水？每人每日需要多少水？", a: "建議最少準備一週份量。每人每日至少3公升飲用水、泡麵、乾麵、米、罐頭、調理包、餅乾、巧克力、堅果、油、鹽、糖等調味料。", page: "第4頁" },
+            { q: "當住家毀損無法居住時，可以去哪裡？", a: "1. 至鄰近親友家暫時躲避\n2. 至政府開設的救濟站，登記身分資料，暫時獲得可以生活和居住的空間（可使用「消防防災e點通App」查詢救濟站位置）", page: "第22頁" },
+            { q: "颱風來臨時，平時和危機時分別要做什麼準備？", a: "• 平時：做好防颱準備、隨時掌握氣象資訊\n• 危機時：關窗，加強固定物品、清除排水溝雜物、備妥食物與照明、勿外出避免危險", page: "第16頁" },
+            { q: "防空避難的原則是什麼？在室內時要注意什麼？", a: "• 避難原則：地下優於地上、室內優於室外、遠離外牆門窗、避開危險物品\n• 室內注意：避開門窗與外牆，以降低震波與飛散碎片造成的傷害", page: "第17頁" },
+            { q: "緊急避難包建議放在哪裡？重量限制是多少？", a: "• 放置位置：建議放置於大門口或玄關附近等隨手可取得之處\n• 重量限制：內容物請儘量簡便，並依照自身負重能力衡量；一般建議男性15公斤、女性10公斤", page: "第6頁" },
+            { q: "請說出一項你今天開始就能做出的準備（至少四項）", a: "1. 準備緊急避難包：內容包括飲用水兩瓶（600ml×2）、餅乾、巧克力、防災食品、手電筒、電池、可攜式收音機、重要證件影本、個人醫藥品、手套、哨子、雨衣等\n\n2. 與家人約定三個緊急會合地點：例如附近的防空避難處所、醫院、學校、公園等\n\n3. 下載防災App：下載「消防防災e點通App」或「警政服務App」\n\n4. 做好居家儲備：準備至少一週份量的日常居家儲備", page: "第4-30頁" },
+            { q: "📖 完整手冊在哪裡？", a: "", page: "", isReference: true }
+        ];
+
+        let currentIndex = 0;
+        let cards = [...flashcards];
+        const progressEmojis = ['📚', '📖', '✏️', '📝', '📓', '📕', '📗', '📘', '📙', '🎯'];
+
+        function displayCard() {
+            const card = cards[currentIndex];
+            const cardElement = document.getElementById('card');
+            const cardBack = document.getElementById('cardBack');
+            
+            document.getElementById('question').innerText = card.q;
+            document.getElementById('currentNum').innerText = currentIndex + 1;
+            document.getElementById('totalNum').innerText = cards.length;
+            
+            const progress = ((currentIndex + 1) / cards.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const randomEmoji = progressEmojis[Math.floor(Math.random() * progressEmojis.length)];
+            document.getElementById('progressEmoji').innerText = randomEmoji;
+            
+            if (card.isReference) {
+                cardBack.classList.add('reference-page');
+                cardElement.classList.add('no-flip');
+                document.getElementById('answer').innerHTML = `
+                    <div style="font-size: 1.4rem; color: #667eea; font-weight: 600; margin-bottom: 20px;">🎉 恭喜完成學習！</div>
+                    <div style="font-size: 1.1rem; color: #666; margin-bottom: 25px;">接下來你可以...</div>
+                    <div style="display: flex; flex-direction: column; gap: 15px; max-width: 500px; margin: 0 auto;">
+                        <a href="quiz-game.html" class="reference-link" style="background: linear-gradient(135deg, #FF6B9D, #FFA07A);">
+                            🎮 挑戰遊戲測驗
+                        </a>
+                        <a href="https://prepare.mnd.gov.tw/" target="_blank" rel="noopener noreferrer" class="reference-link" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            📖 閱讀完整手冊
+                        </a>
+                    </div>
+                    <div style="font-size: 0.95rem; color: #999; margin-top: 25px;">中華民國國防部</div>
+                `;
+                document.getElementById('pageNumber').style.display = 'none';
+                cardElement.classList.add('flipped');
+            } else {
+                cardBack.classList.remove('reference-page');
+                cardElement.classList.remove('no-flip');
+                document.getElementById('answer').innerText = card.a;
+                document.getElementById('pageNumber').innerText = card.page;
+                document.getElementById('pageNumber').style.display = 'inline-block';
+            }
+            
+            if (!card.isReference) {
+                cardElement.classList.remove('flipped');
+            }
+            localStorage.setItem('flashcardProgress', currentIndex);
+        }
+
+        function flipCard(event) {
+            const card = cards[currentIndex];
+            if (card.isReference) return;
+            
+            document.getElementById('card').classList.toggle('flipped');
+            const isFlipped = document.getElementById('card').classList.contains('flipped');
+            if (isFlipped) showSuccess('✨');
+        }
+
+        document.getElementById('card').addEventListener('click', flipCard);
+
+        function nextCard() {
+            if (currentIndex < cards.length - 1) {
+                currentIndex++;
+                displayCard();
+                showSuccess('👉');
+            } else {
+                showSuccess('🎊');
+                setTimeout(() => {
+                    document.getElementById('completionDialog').classList.add('show');
+                }, 500);
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayCard();
+                showSuccess('👈');
+            }
+        }
+
+        function shuffleCards() {
+            const referenceCard = cards.pop();
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            cards.push(referenceCard);
+            currentIndex = 0;
+            displayCard();
+            showSuccess('🔀');
+            setTimeout(() => alert('✨ 題目已重新洗牌！'), 300);
+        }
+
+        function resetProgress() {
+            if (confirm('🔄 確定要重新開始嗎？\n這將會重置您的進度。')) {
+                cards = [...flashcards];
+                currentIndex = 0;
+                localStorage.removeItem('flashcardProgress');
+                displayCard();
+                showSuccess('🆕');
+            }
+        }
+
+        function closeCompletion() {
+            document.getElementById('completionDialog').classList.remove('show');
+        }
+
+        function restartFromBeginning() {
+            closeCompletion();
+            currentIndex = 0;
+            displayCard();
+            showSuccess('🔄');
+        }
+
+        function showSuccess(emoji) {
+            const successEl = document.getElementById('successEmoji');
+            successEl.innerText = emoji;
+            successEl.classList.add('show');
+            setTimeout(() => successEl.classList.remove('show'), 1000);
+        }
+
+        let touchStartX = 0, touchEndX = 0, touchStartY = 0, touchEndY = 0;
+        const cardElement = document.getElementById('card');
+        
+        cardElement.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        });
+        
+        cardElement.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            
+            const swipe = touchEndX - touchStartX;
+            const vertical = Math.abs(touchEndY - touchStartY);
+            
+            if (Math.abs(swipe) > 50 && vertical < 100) {
+                swipe > 0 ? prevCard() : nextCard();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') prevCard();
+            else if (e.key === 'ArrowRight') nextCard();
+            else if (e.key === ' ') { 
+                e.preventDefault(); 
+                const card = cards[currentIndex];
+                if (!card.isReference) flipCard();
+            }
+        });
+
+        window.onload = () => {
+            const saved = localStorage.getItem('flashcardProgress');
+            if (saved !== null) currentIndex = parseInt(saved);
+            displayCard();
+        };
+    </script>
+</body>
+</html>
